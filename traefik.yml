@@ -1,0 +1,29 @@
+log:
+  level: DEBUG
+
+accessLog:
+  filePath: "/var/log/traefik/access.log"
+  format: common
+
+api:
+  insecure: true
+  dashboard: true
+
+entryPoints:
+  web:
+    address: ":80"
+
+providers:
+  docker:
+    exposedByDefault: false
+    network: demo_net
+
+  file:
+    directory: "/etc/traefik/dynamic"
+    watch: true
+
+experimental:
+  plugins:
+    jwt-validation-middleware:
+      moduleName: "github.com/legege/jwt-validation-middleware"
+      version: "v0.2.1"
