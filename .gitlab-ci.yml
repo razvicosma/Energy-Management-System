@@ -57,14 +57,33 @@ deploy:
     - chmod 600 ~/.ssh/id_rsa
     - ssh-keyscan -H $DEPLOY_HOST >> ~/.ssh/known_hosts
   script:
-    # Copy docker-compose.yml and .env to server
+    # Copy docker-compose.yml to server
     - scp -o StrictHostKeyChecking=no docker-compose.yml ubuntu@$DEPLOY_HOST:~/
+    - scp -o StrictHostKeyChecking=no traefik.yml ubuntu@$DEPLOY_HOST:~/
+    # Create .env file on server from CI/CD variables
+    - |
+      ssh -o StrictHostKeyChecking=no ubuntu@$DEPLOY_HOST "cat > ~/.env << 'EOF'
+      JWT_SECRET=$JWT_SECRET
+      POSTGRES_USER=$POSTGRES_USER
+      POSTGRES_PASSWORD=$POSTGRES_PASSWORD
+      RABBITMQ_HOST=rabbitmq
+      RABBITMQ_PORT=5672
+      RABBITMQ_DEFAULT_USER=$RABBITMQ_DEFAULT_USER
+      RABBITMQ_DEFAULT_PASS=$RABBITMQ_DEFAULT_PASS
+      USER_DATABASE_URL=postgresql://$POSTGRES_USER:$POSTGRES_PASSWORD@user-db:5432/user_service
+      DEVICE_DATABASE_URL=postgresql://$POSTGRES_USER:$POSTGRES_PASSWORD@device-db:5432/device_service
+      AUTH_DATABASE_URL=postgresql://$POSTGRES_USER:$POSTGRES_PASSWORD@auth-db:5432/auth
+      MONITORING_DATABASE_URL=postgresql://$POSTGRES_USER:$POSTGRES_PASSWORD@monitoring-db:5432/monitoring_service
+      DEVICE_ID_1=$DEVICE_ID_1
+      DEVICE_ID_2=$DEVICE_ID_2
+      DEVICE_ID_3=$DEVICE_ID_3
+      EOF"
+    # Deploy
     - |
       ssh -o StrictHostKeyChecking=no ubuntu@$DEPLOY_HOST "
         cd ~ && 
-        docker-compose pull 2>/dev/null || true &&
-        docker-compose down 2>/dev/null || true &&
-        docker-compose up -d
+        sudo docker-compose down 2>/dev/null || true &&
+        sudo docker-compose up -d --build
       "
   only:
     - main

@@ -55,7 +55,7 @@ services:
 
 
       - "traefik.http.middlewares.user-api-rewrite.replacepathregex.regex=^/users/(.*)"
-      - "traefik.http.middlewares.user-api-rewrite.replacepathregex.replacement=/$1"
+      - "traefik.http.middlewares.user-api-rewrite.replacepathregex.replacement=/$$1"
 
       - "traefik.http.routers.user-docs.rule=Host(`localhost`) && PathPrefix(`/users/docs`) || PathPrefix(`/users/redoc`)"
       - "traefik.http.routers.user-docs.entrypoints=web"
@@ -67,7 +67,7 @@ services:
       - "traefik.http.routers.user-openapi.service=user"
 
       - "traefik.http.middlewares.user-docs-rewrite.replacepathregex.regex=^/users/(.*)"
-      - "traefik.http.middlewares.user-docs-rewrite.replacepathregex.replacement=/$1"
+      - "traefik.http.middlewares.user-docs-rewrite.replacepathregex.replacement=/$$1"
   device-microservice:
     build:
       context: ./devices
@@ -94,7 +94,7 @@ services:
       - "traefik.http.services.device.loadbalancer.server.port=8080"
 
       - "traefik.http.middlewares.device-api-rewrite.replacepathregex.regex=^/devices/(.*)"
-      - "traefik.http.middlewares.device-api-rewrite.replacepathregex.replacement=/$1"
+      - "traefik.http.middlewares.device-api-rewrite.replacepathregex.replacement=/$$1"
 
       - "traefik.http.routers.device-docs.rule=Host(`localhost`) && PathPrefix(`/devices/docs`) || PathPrefix(`/devices/redoc`)"
       - "traefik.http.routers.device-docs.entrypoints=web"
@@ -106,7 +106,7 @@ services:
       - "traefik.http.routers.device-openapi.service=device"
 
       - "traefik.http.middlewares.device-docs-rewrite.replacepathregex.regex=^/devices/(.*)"
-      - "traefik.http.middlewares.device-docs-rewrite.replacepathregex.replacement=/$1"
+      - "traefik.http.middlewares.device-docs-rewrite.replacepathregex.replacement=/$$1"
 
 
 
@@ -136,7 +136,7 @@ services:
       - "traefik.http.services.auth.loadbalancer.server.port=8080"
 
       - "traefik.http.middlewares.auth-api-rewrite.replacepathregex.regex=^/auth/(.*)"
-      - "traefik.http.middlewares.auth-api-rewrite.replacepathregex.replacement=/$1"
+      - "traefik.http.middlewares.auth-api-rewrite.replacepathregex.replacement=/$$1"
 
       - "traefik.http.routers.auth-docs.rule=Host(`localhost`) && PathPrefix(`/auth/docs`) || PathPrefix(`/auth/redoc`)"
       - "traefik.http.routers.auth-docs.entrypoints=web"
@@ -148,7 +148,7 @@ services:
       - "traefik.http.routers.auth-openapi.service=auth"
 
       - "traefik.http.middlewares.auth-docs-rewrite.replacepathregex.regex=^/auth/(.*)"
-      - "traefik.http.middlewares.auth-docs-rewrite.replacepathregex.replacement=/$1"
+      - "traefik.http.middlewares.auth-docs-rewrite.replacepathregex.replacement=/$$1"
 
 
 
@@ -176,7 +176,7 @@ services:
       - "traefik.http.services.chat.loadbalancer.server.port=8080"
 
       - "traefik.http.middlewares.chat-api-rewrite.replacepathregex.regex=^/chat/(.*)"
-      - "traefik.http.middlewares.chat-api-rewrite.replacepathregex.replacement=/$1"
+      - "traefik.http.middlewares.chat-api-rewrite.replacepathregex.replacement=/$$1"
 
       - "traefik.http.routers.chat-docs.rule=Host(`localhost`) && PathPrefix(`/chat/docs`) || PathPrefix(`/chat/redoc`)"
       - "traefik.http.routers.chat-docs.entrypoints=web"
@@ -188,7 +188,7 @@ services:
       - "traefik.http.routers.chat-openapi.service=chat"
 
       - "traefik.http.middlewares.chat-docs-rewrite.replacepathregex.regex=^/chat/(.*)"
-      - "traefik.http.middlewares.chat-docs-rewrite.replacepathregex.replacement=/$1"
+      - "traefik.http.middlewares.chat-docs-rewrite.replacepathregex.replacement=/$$1"
 
   ollama:
     image: ollama/ollama:latest
@@ -316,7 +316,7 @@ services:
       - "traefik.http.services.monitoring.loadbalancer.server.port=8080"
       
       - "traefik.http.middlewares.monitoring-api-rewrite.replacepathregex.regex=^/monitoring/(.*)"
-      - "traefik.http.middlewares.monitoring-api-rewrite.replacepathregex.replacement=/$1"
+      - "traefik.http.middlewares.monitoring-api-rewrite.replacepathregex.replacement=/$$1"
 
   monitoring-2:
     build:
@@ -345,7 +345,7 @@ services:
       - "traefik.http.services.monitoring.loadbalancer.server.port=8080"
       
       - "traefik.http.middlewares.monitoring-api-rewrite.replacepathregex.regex=^/monitoring/(.*)"
-      - "traefik.http.middlewares.monitoring-api-rewrite.replacepathregex.replacement=/$1"
+      - "traefik.http.middlewares.monitoring-api-rewrite.replacepathregex.replacement=/$$1"
 
   monitoring-3:
     build:
@@ -374,7 +374,7 @@ services:
       - "traefik.http.services.monitoring.loadbalancer.server.port=8080"
       
       - "traefik.http.middlewares.monitoring-api-rewrite.replacepathregex.regex=^/monitoring/(.*)"
-      - "traefik.http.middlewares.monitoring-api-rewrite.replacepathregex.replacement=/$1"
+      - "traefik.http.middlewares.monitoring-api-rewrite.replacepathregex.replacement=/$$1"
 
   user-db:
     image: postgres:16-alpine
