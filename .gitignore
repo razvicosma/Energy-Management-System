@@ -1,10 +1,6 @@
 # Environment
 .env
 
-# SSH Keys
-*.pem
-kubeconfig.yaml
-
 # Logs
 logs/
 
