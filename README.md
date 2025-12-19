@@ -40,33 +40,45 @@ The project relies on a microservices architecture orchestrated by Docker Compos
 
 -   **Backend**: Python (FastAPI, SQLAlchemy, Pika, WebSockets)
 -   **Frontend**: React, Material-UI, Chart.js
--   **Infrastructure**: Docker, Docker Compose, Traefik
+-   **Infrastructure**: Docker, Docker Compose, Kubernetes (k3s), Traefik
+-   **CI/CD**: GitLab CI/CD, AWS ECR
+-   **Cloud**: AWS EC2, k3s
 -   **Messaging**: RabbitMQ
 -   **Database**: PostgreSQL
 -   **AI/ML**: Ollama (LLM)
 
 ## Build and Run Instructions
 
-1.  **Prerequisites**:
-    -   Docker and Docker Compose installed.
-    -   Create a `.env` file in the root directory (see `.env.example` or documentation).
+### Option 1: Local Development (Docker Compose)
 
-2.  **Start the System**:
+1.  **Prerequisites**: Docker and Docker Compose installed.
+2.  **Create `.env`** file in the root directory.
+3.  **Start**:
     ```bash
     docker-compose up --build -d
     ```
-    This will start all services, including the simulators and the AI engine.
+4.  **Access**: http://localhost
 
-3.  **Access Components**:
-    -   **Frontend**: http://localhost
-    -   **Traefik Dashboard**: http://localhost:8888
-    -   **RabbitMQ Console**: http://localhost:15672
+### Option 2: Cloud Deployment (AWS + Kubernetes)
+
+This project includes a GitLab CI/CD pipeline that automatically deploys to AWS.
+
+**Pipeline Stages:**
+1. **Build**: Builds Docker images using docker-compose
+2. **Push**: Pushes images to AWS ECR
+3. **Deploy**: Deploys to k3s cluster on AWS EC2
 
 ## Architecture Overview
 
-1.  **Data Ingestion**: Simulators push data -> RabbitMQ (`device_data_queue`) -> Load Balancer -> Monitoring Queues -> Monitoring Services -> Database.
-2.  **User Sync**: User Service (Create User) -> RabbitMQ event -> Device Service (Sync owner).
-3.  **Chat Flow**: Client (WebSocket) -> Chat Service -> (Optional: AI Service -> Ollama) -> Response.
+1.  **Data Ingestion**: Simulators -> RabbitMQ -> Load Balancer -> Monitoring Services -> Database.
+2.  **User Sync**: User Service -> RabbitMQ event -> Device Service.
+3.  **Chat Flow**: Client (WebSocket) -> Chat Service -> (Optional: Ollama AI) -> Response.
+
+## Project Links
+
+-   **Frontend**: http://localhost (local) or http://YOUR_EC2_IP (cloud)
+-   **Traefik Dashboard**: http://localhost:8888
+-   **RabbitMQ Console**: http://localhost:15672
 
 ## Disclaimer
 This project is for educational purposes as part of the Distributed Systems course.

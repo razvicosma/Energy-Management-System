@@ -1,0 +1,87 @@
+stages:
+  - build
+  - push
+  - deploy
+
+variables:
+  DOCKER_TLS_CERTDIR: "/certs"
+  AWS_REGION: ${AWS_REGION}
+  ECR_REGISTRY: ${AWS_ACCOUNT_ID}.dkr.ecr.${AWS_REGION}.amazonaws.com
+
+# Build all Docker images
+build:
+  stage: build
+  image: docker:24
+  services:
+    - docker:24-dind
+  before_script:
+    - docker info
+  script:
+    - docker-compose build
+  only:
+    - main
+    - merge_requests
+
+# Push images to AWS ECR
+push:
+  stage: push
+  image: 
+    name: amazon/aws-cli:latest
+    entrypoint: [""]
+  services:
+    - docker:24-dind
+  before_script:
+    - amazon-linux-extras install docker -y
+    - aws ecr get-login-password --region $AWS_REGION | docker login --username AWS --password-stdin $ECR_REGISTRY
+  script:
+    # Tag and push each service
+    - docker tag managementsystem-frontend:latest $ECR_REGISTRY/energy-system/frontend:$CI_COMMIT_SHORT_SHA
+    - docker push $ECR_REGISTRY/energy-system/frontend:$CI_COMMIT_SHORT_SHA
+    
+    - docker tag managementsystem-auth-microservice:latest $ECR_REGISTRY/energy-system/auth:$CI_COMMIT_SHORT_SHA
+    - docker push $ECR_REGISTRY/energy-system/auth:$CI_COMMIT_SHORT_SHA
+    
+    - docker tag managementsystem-user-microservice:latest $ECR_REGISTRY/energy-system/users:$CI_COMMIT_SHORT_SHA
+    - docker push $ECR_REGISTRY/energy-system/users:$CI_COMMIT_SHORT_SHA
+    
+    - docker tag managementsystem-device-microservice:latest $ECR_REGISTRY/energy-system/devices:$CI_COMMIT_SHORT_SHA
+    - docker push $ECR_REGISTRY/energy-system/devices:$CI_COMMIT_SHORT_SHA
+    
+    - docker tag managementsystem-chat-microservice:latest $ECR_REGISTRY/energy-system/chat:$CI_COMMIT_SHORT_SHA
+    - docker push $ECR_REGISTRY/energy-system/chat:$CI_COMMIT_SHORT_SHA
+    
+    - docker tag managementsystem-monitoring-1:latest $ECR_REGISTRY/energy-system/monitoring:$CI_COMMIT_SHORT_SHA
+    - docker push $ECR_REGISTRY/energy-system/monitoring:$CI_COMMIT_SHORT_SHA
+    
+    - docker tag managementsystem-load_balancer:latest $ECR_REGISTRY/energy-system/load-balancer:$CI_COMMIT_SHORT_SHA
+    - docker push $ECR_REGISTRY/energy-system/load-balancer:$CI_COMMIT_SHORT_SHA
+    
+    - docker tag managementsystem-simulator-1:latest $ECR_REGISTRY/energy-system/simulator:$CI_COMMIT_SHORT_SHA
+    - docker push $ECR_REGISTRY/energy-system/simulator:$CI_COMMIT_SHORT_SHA
+  only:
+    - main
+
+# Deploy to k3s cluster on AWS EC2
+deploy:
+  stage: deploy
+  image: bitnami/kubectl:latest
+  before_script:
+    # Configure kubectl with cluster credentials
+    - mkdir -p ~/.kube
+    - echo "$KUBECONFIG_CONTENT" | base64 -d > ~/.kube/config
+  script:
+    # Update image tags in manifests
+    - sed -i "s|IMAGE_TAG|$CI_COMMIT_SHORT_SHA|g" k8s/*.yaml
+    - sed -i "s|ECR_REGISTRY|$ECR_REGISTRY|g" k8s/*.yaml
+    # Apply Kubernetes manifests
+    - kubectl apply -f k8s/namespace.yaml
+    - kubectl apply -f k8s/secrets.yaml
+    - kubectl apply -f k8s/configmap.yaml
+    - kubectl apply -f k8s/
+    # Wait for rollout
+    - kubectl rollout status deployment/frontend -n energy-system --timeout=300s
+  only:
+    - main
+  environment:
+    name: production
+    url: http://$DEPLOY_HOST

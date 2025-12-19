@@ -1,0 +1,209 @@
+# PostgreSQL Databases
+---
+# User DB
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: user-db
+  namespace: energy-system
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: user-db
+  template:
+    metadata:
+      labels:
+        app: user-db
+    spec:
+      containers:
+      - name: postgres
+        image: postgres:16-alpine
+        ports:
+        - containerPort: 5432
+        env:
+        - name: POSTGRES_USER
+          valueFrom:
+            secretKeyRef:
+              name: app-secrets
+              key: POSTGRES_USER
+        - name: POSTGRES_PASSWORD
+          valueFrom:
+            secretKeyRef:
+              name: app-secrets
+              key: POSTGRES_PASSWORD
+        - name: POSTGRES_DB
+          value: "user_service"
+        volumeMounts:
+        - name: data
+          mountPath: /var/lib/postgresql/data
+      volumes:
+      - name: data
+        emptyDir: {}
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: user-db
+  namespace: energy-system
+spec:
+  ports:
+  - port: 5432
+  selector:
+    app: user-db
+---
+# Device DB
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: device-db
+  namespace: energy-system
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: device-db
+  template:
+    metadata:
+      labels:
+        app: device-db
+    spec:
+      containers:
+      - name: postgres
+        image: postgres:16-alpine
+        ports:
+        - containerPort: 5432
+        env:
+        - name: POSTGRES_USER
+          valueFrom:
+            secretKeyRef:
+              name: app-secrets
+              key: POSTGRES_USER
+        - name: POSTGRES_PASSWORD
+          valueFrom:
+            secretKeyRef:
+              name: app-secrets
+              key: POSTGRES_PASSWORD
+        - name: POSTGRES_DB
+          value: "device_service"
+        volumeMounts:
+        - name: data
+          mountPath: /var/lib/postgresql/data
+      volumes:
+      - name: data
+        emptyDir: {}
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: device-db
+  namespace: energy-system
+spec:
+  ports:
+  - port: 5432
+  selector:
+    app: device-db
+---
+# Auth DB
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: auth-db
+  namespace: energy-system
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: auth-db
+  template:
+    metadata:
+      labels:
+        app: auth-db
+    spec:
+      containers:
+      - name: postgres
+        image: postgres:16-alpine
+        ports:
+        - containerPort: 5432
+        env:
+        - name: POSTGRES_USER
+          valueFrom:
+            secretKeyRef:
+              name: app-secrets
+              key: POSTGRES_USER
+        - name: POSTGRES_PASSWORD
+          valueFrom:
+            secretKeyRef:
+              name: app-secrets
+              key: POSTGRES_PASSWORD
+        - name: POSTGRES_DB
+          value: "auth"
+        volumeMounts:
+        - name: data
+          mountPath: /var/lib/postgresql/data
+      volumes:
+      - name: data
+        emptyDir: {}
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: auth-db
+  namespace: energy-system
+spec:
+  ports:
+  - port: 5432
+  selector:
+    app: auth-db
+---
+# Monitoring DB
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: monitoring-db
+  namespace: energy-system
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: monitoring-db
+  template:
+    metadata:
+      labels:
+        app: monitoring-db
+    spec:
+      containers:
+      - name: postgres
+        image: postgres:16-alpine
+        ports:
+        - containerPort: 5432
+        env:
+        - name: POSTGRES_USER
+          valueFrom:
+            secretKeyRef:
+              name: app-secrets
+              key: POSTGRES_USER
+        - name: POSTGRES_PASSWORD
+          valueFrom:
+            secretKeyRef:
+              name: app-secrets
+              key: POSTGRES_PASSWORD
+        - name: POSTGRES_DB
+          value: "monitoring_service"
+        volumeMounts:
+        - name: data
+          mountPath: /var/lib/postgresql/data
+      volumes:
+      - name: data
+        emptyDir: {}
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: monitoring-db
+  namespace: energy-system
+spec:
+  ports:
+  - port: 5432
+  selector:
+    app: monitoring-db

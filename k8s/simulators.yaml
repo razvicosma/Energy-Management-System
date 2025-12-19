@@ -1,0 +1,87 @@
+# Simulators (3 instances with different device IDs)
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: simulator-1
+  namespace: energy-system
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: simulator
+      instance: "1"
+  template:
+    metadata:
+      labels:
+        app: simulator
+        instance: "1"
+    spec:
+      containers:
+      - name: simulator
+        image: ECR_REGISTRY/energy-system/simulator:IMAGE_TAG
+        envFrom:
+        - configMapRef:
+            name: app-config
+        - secretRef:
+            name: app-secrets
+        env:
+        - name: DEVICE_ID
+          value: "${DEVICE_ID_1}"
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: simulator-2
+  namespace: energy-system
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: simulator
+      instance: "2"
+  template:
+    metadata:
+      labels:
+        app: simulator
+        instance: "2"
+    spec:
+      containers:
+      - name: simulator
+        image: ECR_REGISTRY/energy-system/simulator:IMAGE_TAG
+        envFrom:
+        - configMapRef:
+            name: app-config
+        - secretRef:
+            name: app-secrets
+        env:
+        - name: DEVICE_ID
+          value: "${DEVICE_ID_2}"
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: simulator-3
+  namespace: energy-system
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: simulator
+      instance: "3"
+  template:
+    metadata:
+      labels:
+        app: simulator
+        instance: "3"
+    spec:
+      containers:
+      - name: simulator
+        image: ECR_REGISTRY/energy-system/simulator:IMAGE_TAG
+        envFrom:
+        - configMapRef:
+            name: app-config
+        - secretRef:
+            name: app-secrets
+        env:
+        - name: DEVICE_ID
+          value: "${DEVICE_ID_3}"

@@ -1,0 +1,51 @@
+# Ollama - Local LLM for AI Chat
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: ollama
+  namespace: energy-system
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: ollama
+  template:
+    metadata:
+      labels:
+        app: ollama
+    spec:
+      containers:
+      - name: ollama
+        image: ollama/ollama:latest
+        ports:
+        - containerPort: 11434
+        volumeMounts:
+        - name: ollama-data
+          mountPath: /root/.ollama
+        resources:
+          requests:
+            memory: "2Gi"
+            cpu: "500m"
+          limits:
+            memory: "4Gi"
+            cpu: "2000m"
+        # Note: GPU support requires nvidia-device-plugin on the cluster
+        # Uncomment below if GPU is available:
+        # resources:
+        #   limits:
+        #     nvidia.com/gpu: 1
+      volumes:
+      - name: ollama-data
+        emptyDir: {}
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: ollama
+  namespace: energy-system
+spec:
+  ports:
+  - port: 11434
+    targetPort: 11434
+  selector:
+    app: ollama
