@@ -60,7 +60,7 @@ build_and_push:
 # Deploy to k3s cluster on AWS EC2
 deploy:
   stage: deploy
-  image: bitnami/kubectl:latest
+  image: alpine/k8s:1.28.4
   before_script:
     - mkdir -p ~/.kube
     - echo "$KUBECONFIG_CONTENT" | base64 -d > ~/.kube/config
