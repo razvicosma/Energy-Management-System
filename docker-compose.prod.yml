@@ -46,7 +46,7 @@ services:
       - demo_net
     labels:
       - "traefik.enable=true"
-      - "traefik.http.routers.user.rule=Host(`localhost`) && PathPrefix(`/users`)"
+      - "traefik.http.routers.user.rule=HostRegexp(`.+`) && PathPrefix(`/users`)"
       - "traefik.http.routers.user.entrypoints=web"
       - "traefik.http.routers.user.middlewares=user-api-rewrite,jwt-val@docker"
       - "traefik.http.services.user.loadbalancer.server.port=8080"
@@ -55,12 +55,12 @@ services:
       - "traefik.http.middlewares.user-api-rewrite.replacepathregex.regex=^/users/(.*)"
       - "traefik.http.middlewares.user-api-rewrite.replacepathregex.replacement=/$$1"
 
-      - "traefik.http.routers.user-docs.rule=Host(`localhost`) && PathPrefix(`/users/docs`) || PathPrefix(`/users/redoc`)"
+      - "traefik.http.routers.user-docs.rule=HostRegexp(`.+`) && PathPrefix(`/users/docs`) || PathPrefix(`/users/redoc`)"
       - "traefik.http.routers.user-docs.entrypoints=web"
       - "traefik.http.routers.user-docs.middlewares=user-docs-rewrite"
       - "traefik.http.routers.user-docs.service=user"
 
-      - "traefik.http.routers.user-openapi.rule=Host(`localhost`) && Path(`/users/openapi.json`)"
+      - "traefik.http.routers.user-openapi.rule=HostRegexp(`.+`) && Path(`/users/openapi.json`)"
       - "traefik.http.routers.user-openapi.entrypoints=web"
       - "traefik.http.routers.user-openapi.service=user"
 
@@ -84,7 +84,7 @@ services:
       - demo_net
     labels:
       - "traefik.enable=true"
-      - "traefik.http.routers.device.rule=Host(`localhost`) && PathPrefix(`/devices`)"
+      - "traefik.http.routers.device.rule=HostRegexp(`.+`) && PathPrefix(`/devices`)"
       - "traefik.http.routers.device.entrypoints=web"
       - "traefik.http.routers.device.middlewares=device-api-rewrite,jwt-val@docker"
       - "traefik.http.services.device.loadbalancer.server.port=8080"
@@ -92,12 +92,12 @@ services:
       - "traefik.http.middlewares.device-api-rewrite.replacepathregex.regex=^/devices/(.*)"
       - "traefik.http.middlewares.device-api-rewrite.replacepathregex.replacement=/$$1"
 
-      - "traefik.http.routers.device-docs.rule=Host(`localhost`) && PathPrefix(`/devices/docs`) || PathPrefix(`/devices/redoc`)"
+      - "traefik.http.routers.device-docs.rule=HostRegexp(`.+`) && PathPrefix(`/devices/docs`) || PathPrefix(`/devices/redoc`)"
       - "traefik.http.routers.device-docs.entrypoints=web"
       - "traefik.http.routers.device-docs.middlewares=device-docs-rewrite"
       - "traefik.http.routers.device-docs.service=device"
 
-      - "traefik.http.routers.device-openapi.rule=Host(`localhost`) && Path(`/devices/openapi.json`)"
+      - "traefik.http.routers.device-openapi.rule=HostRegexp(`.+`) && Path(`/devices/openapi.json`)"
       - "traefik.http.routers.device-openapi.entrypoints=web"
       - "traefik.http.routers.device-openapi.service=device"
 
@@ -124,7 +124,7 @@ services:
     labels:
       - "traefik.enable=true"
 
-      - "traefik.http.routers.auth.rule=Host(`localhost`) && PathPrefix(`/auth`)"
+      - "traefik.http.routers.auth.rule=HostRegexp(`.+`) && PathPrefix(`/auth`)"
       - "traefik.http.routers.auth.entrypoints=web"
       - "traefik.http.routers.auth.middlewares=auth-api-rewrite,jwt-val@docker"
       - "traefik.http.services.auth.loadbalancer.server.port=8080"
@@ -132,12 +132,12 @@ services:
       - "traefik.http.middlewares.auth-api-rewrite.replacepathregex.regex=^/auth/(.*)"
       - "traefik.http.middlewares.auth-api-rewrite.replacepathregex.replacement=/$$1"
 
-      - "traefik.http.routers.auth-docs.rule=Host(`localhost`) && PathPrefix(`/auth/docs`) || PathPrefix(`/auth/redoc`)"
+      - "traefik.http.routers.auth-docs.rule=HostRegexp(`.+`) && PathPrefix(`/auth/docs`) || PathPrefix(`/auth/redoc`)"
       - "traefik.http.routers.auth-docs.entrypoints=web"
       - "traefik.http.routers.auth-docs.middlewares=auth-docs-rewrite"
       - "traefik.http.routers.auth-docs.service=auth"
 
-      - "traefik.http.routers.auth-openapi.rule=Host(`localhost`) && Path(`/auth/openapi.json`) || Path(`/auth/login`)"
+      - "traefik.http.routers.auth-openapi.rule=HostRegexp(`.+`) && Path(`/auth/openapi.json`) || Path(`/auth/login`)"
       - "traefik.http.routers.auth-openapi.entrypoints=web"
       - "traefik.http.routers.auth-openapi.service=auth"
 
@@ -162,7 +162,7 @@ services:
       - demo_net
     labels:
       - "traefik.enable=true"
-      - "traefik.http.routers.chat.rule=Host(`localhost`) && PathPrefix(`/chat`)"
+      - "traefik.http.routers.chat.rule=HostRegexp(`.+`) && PathPrefix(`/chat`)"
       - "traefik.http.routers.chat.entrypoints=web"
       - "traefik.http.routers.chat.middlewares=chat-api-rewrite"
       - "traefik.http.services.chat.loadbalancer.server.port=8080"
@@ -170,12 +170,12 @@ services:
       - "traefik.http.middlewares.chat-api-rewrite.replacepathregex.regex=^/chat/(.*)"
       - "traefik.http.middlewares.chat-api-rewrite.replacepathregex.replacement=/$$1"
 
-      - "traefik.http.routers.chat-docs.rule=Host(`localhost`) && PathPrefix(`/chat/docs`) || PathPrefix(`/chat/redoc`)"
+      - "traefik.http.routers.chat-docs.rule=HostRegexp(`.+`) && PathPrefix(`/chat/docs`) || PathPrefix(`/chat/redoc`)"
       - "traefik.http.routers.chat-docs.entrypoints=web"
       - "traefik.http.routers.chat-docs.middlewares=chat-docs-rewrite"
       - "traefik.http.routers.chat-docs.service=chat"
 
-      - "traefik.http.routers.chat-openapi.rule=Host(`localhost`) && Path(`/chat/openapi.json`)"
+      - "traefik.http.routers.chat-openapi.rule=HostRegexp(`.+`) && Path(`/chat/openapi.json`)"
       - "traefik.http.routers.chat-openapi.entrypoints=web"
       - "traefik.http.routers.chat-openapi.service=chat"
 
@@ -190,7 +190,7 @@ services:
       - demo_net
     labels:
       - "traefik.enable=true"
-      - "traefik.http.routers.frontend.rule=Host(`localhost`)"
+      - "traefik.http.routers.frontend.rule=HostRegexp(`.+`)"
       - "traefik.http.routers.frontend.entrypoints=web"
       - "traefik.http.services.frontend.loadbalancer.server.port=80"
 
@@ -272,7 +272,7 @@ services:
       - demo_net
     labels:
       - "traefik.enable=true"
-      - "traefik.http.routers.monitoring.rule=Host(`localhost`) && PathPrefix(`/monitoring`)"
+      - "traefik.http.routers.monitoring.rule=HostRegexp(`.+`) && PathPrefix(`/monitoring`)"
       - "traefik.http.routers.monitoring.entrypoints=web"
       - "traefik.http.routers.monitoring.middlewares=monitoring-api-rewrite"
       - "traefik.http.services.monitoring.loadbalancer.server.port=8080"
@@ -299,7 +299,7 @@ services:
       - demo_net
     labels:
       - "traefik.enable=true"
-      - "traefik.http.routers.monitoring.rule=Host(`localhost`) && PathPrefix(`/monitoring`)"
+      - "traefik.http.routers.monitoring.rule=HostRegexp(`.+`) && PathPrefix(`/monitoring`)"
       - "traefik.http.routers.monitoring.entrypoints=web"
       - "traefik.http.routers.monitoring.middlewares=monitoring-api-rewrite"
       - "traefik.http.services.monitoring.loadbalancer.server.port=8080"
@@ -326,7 +326,7 @@ services:
       - demo_net
     labels:
       - "traefik.enable=true"
-      - "traefik.http.routers.monitoring.rule=Host(`localhost`) && PathPrefix(`/monitoring`)"
+      - "traefik.http.routers.monitoring.rule=HostRegexp(`.+`) && PathPrefix(`/monitoring`)"
       - "traefik.http.routers.monitoring.entrypoints=web"
       - "traefik.http.routers.monitoring.middlewares=monitoring-api-rewrite"
       - "traefik.http.services.monitoring.loadbalancer.server.port=8080"
