@@ -182,24 +182,6 @@ services:
       - "traefik.http.middlewares.chat-docs-rewrite.replacepathregex.regex=^/chat/(.*)"
       - "traefik.http.middlewares.chat-docs-rewrite.replacepathregex.replacement=/$$1"
 
-  ollama:
-    image: ollama/ollama:latest
-    container_name: ollama
-    restart: always
-    ports:
-      - "11434:11434"
-    volumes:
-      - ollama_data:/root/.ollama
-    networks:
-      - demo_net
-    deploy:
-      resources:
-        reservations:
-          devices:
-            - driver: nvidia
-              count: 1
-              capabilities: [gpu]
-
   frontend:
     image: ECR_REGISTRY/energy-system/frontend:IMAGE_TAG
     container_name: frontend
@@ -431,7 +413,6 @@ volumes:
   device-db-data:
   auth-db-data:
   monitoring-db-data:
-  ollama_data:
 
 networks:
   demo_net:

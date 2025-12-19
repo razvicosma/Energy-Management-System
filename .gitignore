@@ -4,5 +4,8 @@
 # Logs
 logs/
 
+# K3s
+ec2-key.pem
+
 # Traefik dynamic config
 dynamic/

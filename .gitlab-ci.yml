@@ -84,6 +84,7 @@ deploy:
       ENVEOF"
     # Login to ECR and deploy
     - |
+      export ECR_REGISTRY="$AWS_ACCOUNT_ID.dkr.ecr.$AWS_REGION.amazonaws.com"
       ssh -o StrictHostKeyChecking=no ubuntu@$DEPLOY_HOST "
         cd ~ &&
         # Install AWS CLI if not present
@@ -92,13 +93,17 @@ deploy:
         fi &&
         # Configure AWS credentials
         mkdir -p ~/.aws &&
-        echo '[default]' > ~/.aws/credentials &&
-        echo 'aws_access_key_id = $AWS_ACCESS_KEY_ID' >> ~/.aws/credentials &&
-        echo 'aws_secret_access_key = $AWS_SECRET_ACCESS_KEY' >> ~/.aws/credentials &&
-        echo '[default]' > ~/.aws/config &&
-        echo 'region = $AWS_REGION' >> ~/.aws/config &&
+        cat > ~/.aws/credentials << AWSEOF
+[default]
+aws_access_key_id = $AWS_ACCESS_KEY_ID
+aws_secret_access_key = $AWS_SECRET_ACCESS_KEY
+AWSEOF
+        cat > ~/.aws/config << AWSEOF
+[default]
+region = $AWS_REGION
+AWSEOF
         # Login to ECR
-        aws ecr get-login-password --region $AWS_REGION | sudo docker login --username AWS --password-stdin $AWS_ACCOUNT_ID.dkr.ecr.$AWS_REGION.amazonaws.com &&
+        aws ecr get-login-password --region $AWS_REGION | sudo docker login --username AWS --password-stdin $ECR_REGISTRY &&
         sudo docker-compose down 2>/dev/null || true &&
         sudo docker-compose pull &&
         sudo docker-compose up -d
