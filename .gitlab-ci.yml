@@ -25,31 +25,34 @@ build_and_push:
     - export ECR_REGISTRY="$AWS_ACCOUNT_ID.dkr.ecr.$AWS_REGION.amazonaws.com"
     # Build all images
     - docker-compose build
-    # List images to verify
+    # List images to verify (shows actual names created)
     - docker images
+    # Get the project name (folder name) - it creates images like "projectname-servicename"
+    - export IMG_PREFIX=$(docker images --format '{{.Repository}}' | grep frontend | head -1 | sed 's/-frontend$//')
+    - echo "Image prefix is - $IMG_PREFIX"
     # Tag and push each service
-    - docker tag managementsystem-frontend:latest $ECR_REGISTRY/energy-system/frontend:$CI_COMMIT_SHORT_SHA
+    - docker tag ${IMG_PREFIX}-frontend:latest $ECR_REGISTRY/energy-system/frontend:$CI_COMMIT_SHORT_SHA
     - docker push $ECR_REGISTRY/energy-system/frontend:$CI_COMMIT_SHORT_SHA
     
-    - docker tag managementsystem-auth-microservice:latest $ECR_REGISTRY/energy-system/auth:$CI_COMMIT_SHORT_SHA
+    - docker tag ${IMG_PREFIX}-auth-microservice:latest $ECR_REGISTRY/energy-system/auth:$CI_COMMIT_SHORT_SHA
     - docker push $ECR_REGISTRY/energy-system/auth:$CI_COMMIT_SHORT_SHA
     
-    - docker tag managementsystem-user-microservice:latest $ECR_REGISTRY/energy-system/users:$CI_COMMIT_SHORT_SHA
+    - docker tag ${IMG_PREFIX}-user-microservice:latest $ECR_REGISTRY/energy-system/users:$CI_COMMIT_SHORT_SHA
     - docker push $ECR_REGISTRY/energy-system/users:$CI_COMMIT_SHORT_SHA
     
-    - docker tag managementsystem-device-microservice:latest $ECR_REGISTRY/energy-system/devices:$CI_COMMIT_SHORT_SHA
+    - docker tag ${IMG_PREFIX}-device-microservice:latest $ECR_REGISTRY/energy-system/devices:$CI_COMMIT_SHORT_SHA
     - docker push $ECR_REGISTRY/energy-system/devices:$CI_COMMIT_SHORT_SHA
     
-    - docker tag managementsystem-chat-microservice:latest $ECR_REGISTRY/energy-system/chat:$CI_COMMIT_SHORT_SHA
+    - docker tag ${IMG_PREFIX}-chat-microservice:latest $ECR_REGISTRY/energy-system/chat:$CI_COMMIT_SHORT_SHA
     - docker push $ECR_REGISTRY/energy-system/chat:$CI_COMMIT_SHORT_SHA
     
-    - docker tag managementsystem-monitoring-1:latest $ECR_REGISTRY/energy-system/monitoring:$CI_COMMIT_SHORT_SHA
+    - docker tag ${IMG_PREFIX}-monitoring-1:latest $ECR_REGISTRY/energy-system/monitoring:$CI_COMMIT_SHORT_SHA
     - docker push $ECR_REGISTRY/energy-system/monitoring:$CI_COMMIT_SHORT_SHA
     
-    - docker tag managementsystem-load_balancer:latest $ECR_REGISTRY/energy-system/load-balancer:$CI_COMMIT_SHORT_SHA
+    - docker tag ${IMG_PREFIX}-load_balancer:latest $ECR_REGISTRY/energy-system/load-balancer:$CI_COMMIT_SHORT_SHA
     - docker push $ECR_REGISTRY/energy-system/load-balancer:$CI_COMMIT_SHORT_SHA
     
-    - docker tag managementsystem-simulator-1:latest $ECR_REGISTRY/energy-system/simulator:$CI_COMMIT_SHORT_SHA
+    - docker tag ${IMG_PREFIX}-simulator-1:latest $ECR_REGISTRY/energy-system/simulator:$CI_COMMIT_SHORT_SHA
     - docker push $ECR_REGISTRY/energy-system/simulator:$CI_COMMIT_SHORT_SHA
   only:
     - main
