@@ -4,7 +4,9 @@ stages:
   - deploy
 
 variables:
+  DOCKER_HOST: tcp://docker:2376
   DOCKER_TLS_CERTDIR: "/certs"
+  DOCKER_DRIVER: overlay2
   AWS_REGION: ${AWS_REGION}
   ECR_REGISTRY: ${AWS_ACCOUNT_ID}.dkr.ecr.${AWS_REGION}.amazonaws.com
 
@@ -15,6 +17,7 @@ build:
   services:
     - docker:24-dind
   before_script:
+    - apk add --no-cache docker-compose
     - docker info
   script:
     - docker-compose build
@@ -25,14 +28,15 @@ build:
 # Push images to AWS ECR
 push:
   stage: push
-  image: 
-    name: amazon/aws-cli:latest
-    entrypoint: [""]
+  image: docker:24
   services:
     - docker:24-dind
   before_script:
-    - amazon-linux-extras install docker -y
+    - apk add --no-cache python3 py3-pip docker-compose
+    - pip3 install awscli --break-system-packages
     - aws ecr get-login-password --region $AWS_REGION | docker login --username AWS --password-stdin $ECR_REGISTRY
+    # Rebuild images (they don't persist between stages)
+    - docker-compose build
   script:
     # Tag and push each service
     - docker tag managementsystem-frontend:latest $ECR_REGISTRY/energy-system/frontend:$CI_COMMIT_SHORT_SHA
@@ -66,7 +70,6 @@ deploy:
   stage: deploy
   image: bitnami/kubectl:latest
   before_script:
-    # Configure kubectl with cluster credentials
     - mkdir -p ~/.kube
     - echo "$KUBECONFIG_CONTENT" | base64 -d > ~/.kube/config
   script:
@@ -84,4 +87,3 @@ deploy:
     - main
   environment:
     name: production
-    url: http://$DEPLOY_HOST
