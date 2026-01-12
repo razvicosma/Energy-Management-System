@@ -9,3 +9,6 @@ ec2-key.pem
 
 # Traefik dynamic config
 dynamic/
+
+# Traefik logs
+logs/
