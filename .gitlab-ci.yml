@@ -104,4 +104,4 @@ deploy:
     - main
   environment:
     name: production
-    url: http://$DEPLOY_HOST
+    url: http://$DEPLOY_HOST 
