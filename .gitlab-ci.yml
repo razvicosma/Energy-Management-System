@@ -42,6 +42,8 @@ build_and_push:
     - docker push $ECR_REGISTRY/energy-system/load-balancer:$CI_COMMIT_SHORT_SHA
     - docker tag ${IMG_PREFIX}-simulator-1:latest $ECR_REGISTRY/energy-system/simulator:$CI_COMMIT_SHORT_SHA
     - docker push $ECR_REGISTRY/energy-system/simulator:$CI_COMMIT_SHORT_SHA
+    # Clean up old build cache
+    - docker builder prune -f --filter "until=24h" || true
   only:
     - main
 
@@ -92,7 +94,12 @@ deploy:
     # Install AWS CLI, login to ECR and deploy
     - ssh -o StrictHostKeyChecking=no ubuntu@$DEPLOY_HOST "if ! command -v aws &> /dev/null; then sudo apt-get update && sudo apt-get install -y unzip curl && curl 'https://awscli.amazonaws.com/awscli-exe-linux-x86_64.zip' -o 'awscliv2.zip' && unzip -q awscliv2.zip && sudo ./aws/install && rm -rf awscliv2.zip aws; fi"
     - ssh -o StrictHostKeyChecking=no ubuntu@$DEPLOY_HOST "aws ecr get-login-password --region $AWS_REGION | sudo docker login --username AWS --password-stdin $ECR_REGISTRY"
-    - ssh -o StrictHostKeyChecking=no ubuntu@$DEPLOY_HOST "cd ~ && sudo docker-compose down 2>/dev/null || true && sudo docker-compose pull && sudo docker-compose up -d"
+    # Deploy with docker compose, remove orphans, and cleanup old images
+    - ssh -o StrictHostKeyChecking=no ubuntu@$DEPLOY_HOST "cd ~ && sudo docker compose down 2>/dev/null || sudo docker-compose down 2>/dev/null || true"
+    - ssh -o StrictHostKeyChecking=no ubuntu@$DEPLOY_HOST "cd ~ && sudo docker compose pull || sudo docker-compose pull"
+    - ssh -o StrictHostKeyChecking=no ubuntu@$DEPLOY_HOST "cd ~ && sudo docker compose up -d --remove-orphans || sudo docker-compose up -d --remove-orphans"
+    # Cleanup old unused images to free disk space
+    - ssh -o StrictHostKeyChecking=no ubuntu@$DEPLOY_HOST "sudo docker image prune -f"
   only:
     - main
   environment:

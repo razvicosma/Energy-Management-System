@@ -1,10 +1,17 @@
 version: '3.9'
 
+x-logging: &default-logging
+  driver: "json-file"
+  options:
+    max-size: "10m"
+    max-file: "3"
+
 services: 
   traefik:
     image: traefik:v3.1
     container_name: traefik
     restart: always
+    logging: *default-logging
     ports:
       - "80:80"
       - "8888:8080"
@@ -32,6 +39,7 @@ services:
     image: ECR_REGISTRY/energy-system/users:IMAGE_TAG
     container_name: user-microservice
     restart: always
+    logging: *default-logging
     environment:
       - DATABASE_URL=${USER_DATABASE_URL}
       - JWT_SECRET=${JWT_SECRET}
@@ -70,6 +78,7 @@ services:
     image: ECR_REGISTRY/energy-system/devices:IMAGE_TAG
     container_name: device-microservice
     restart: always
+    logging: *default-logging
     environment:
       - DATABASE_URL=${DEVICE_DATABASE_URL}
       - JWT_SECRET=${JWT_SECRET}
@@ -110,6 +119,7 @@ services:
     image: ECR_REGISTRY/energy-system/auth:IMAGE_TAG
     container_name: auth-microservice
     restart: always
+    logging: *default-logging
     environment:
       - DATABASE_URL=${AUTH_DATABASE_URL}
       - JWT_SECRET=${JWT_SECRET}
@@ -150,6 +160,7 @@ services:
     image: ECR_REGISTRY/energy-system/chat:IMAGE_TAG
     container_name: chat-microservice
     restart: always
+    logging: *default-logging
     environment:
       - JWT_SECRET=${JWT_SECRET}
       - RABBITMQ_HOST=${RABBITMQ_HOST}
@@ -186,6 +197,7 @@ services:
     image: ECR_REGISTRY/energy-system/frontend:IMAGE_TAG
     container_name: frontend
     restart: always
+    logging: *default-logging
     networks:
       - demo_net
     labels:
@@ -199,6 +211,7 @@ services:
     image: ECR_REGISTRY/energy-system/load-balancer:IMAGE_TAG
     container_name: load_balancer
     restart: always
+    logging: *default-logging
     depends_on:
       - rabbitmq
     networks:
@@ -213,6 +226,7 @@ services:
     image: ECR_REGISTRY/energy-system/simulator:IMAGE_TAG
     container_name: simulator-1
     restart: always
+    logging: *default-logging
     depends_on:
       - rabbitmq
     networks:
@@ -228,6 +242,7 @@ services:
     image: ECR_REGISTRY/energy-system/simulator:IMAGE_TAG
     container_name: simulator-2
     restart: always
+    logging: *default-logging
     depends_on:
       - rabbitmq
     networks:
@@ -243,6 +258,7 @@ services:
     image: ECR_REGISTRY/energy-system/simulator:IMAGE_TAG
     container_name: simulator-3
     restart: always
+    logging: *default-logging
     depends_on:
       - rabbitmq
     networks:
@@ -258,6 +274,7 @@ services:
     image: ECR_REGISTRY/energy-system/monitoring:IMAGE_TAG
     container_name: monitoring-1
     restart: always
+    logging: *default-logging
     environment:
       - DATABASE_URL=${MONITORING_DATABASE_URL}
       - JWT_SECRET=${JWT_SECRET}
@@ -285,6 +302,7 @@ services:
     image: ECR_REGISTRY/energy-system/monitoring:IMAGE_TAG
     container_name: monitoring-2
     restart: always
+    logging: *default-logging
     environment:
       - DATABASE_URL=${MONITORING_DATABASE_URL}
       - JWT_SECRET=${JWT_SECRET}
@@ -312,6 +330,7 @@ services:
     image: ECR_REGISTRY/energy-system/monitoring:IMAGE_TAG
     container_name: monitoring-3
     restart: always
+    logging: *default-logging
     environment:
       - DATABASE_URL=${MONITORING_DATABASE_URL}
       - JWT_SECRET=${JWT_SECRET}
@@ -339,6 +358,7 @@ services:
     image: postgres:16-alpine
     container_name: user-db
     restart: always
+    logging: *default-logging
     environment:
       POSTGRES_USER: ${POSTGRES_USER}
       POSTGRES_PASSWORD: ${POSTGRES_PASSWORD}
@@ -354,6 +374,7 @@ services:
     image: postgres:16-alpine
     container_name: device-db
     restart: always
+    logging: *default-logging
     environment:
       POSTGRES_USER: ${POSTGRES_USER}
       POSTGRES_PASSWORD: ${POSTGRES_PASSWORD}
@@ -369,6 +390,7 @@ services:
     image: postgres:16-alpine
     container_name: auth-db
     restart: always
+    logging: *default-logging
     environment:
       POSTGRES_USER: ${POSTGRES_USER}
       POSTGRES_PASSWORD: ${POSTGRES_PASSWORD}
@@ -384,6 +406,7 @@ services:
     image: postgres:16-alpine
     container_name: monitoring-db
     restart: always
+    logging: *default-logging
     environment:
       POSTGRES_USER: ${POSTGRES_USER}
       POSTGRES_PASSWORD: ${POSTGRES_PASSWORD}
@@ -399,6 +422,7 @@ services:
     image: rabbitmq:3.13-management
     container_name: rabbitmq
     restart: always
+    logging: *default-logging
     ports:
       - "5672:5672"
       - "15672:15672"
