@@ -94,12 +94,12 @@ deploy:
     # Install AWS CLI, login to ECR and deploy
     - ssh -o StrictHostKeyChecking=no ubuntu@$DEPLOY_HOST "if ! command -v aws &> /dev/null; then sudo apt-get update && sudo apt-get install -y unzip curl && curl 'https://awscli.amazonaws.com/awscli-exe-linux-x86_64.zip' -o 'awscliv2.zip' && unzip -q awscliv2.zip && sudo ./aws/install && rm -rf awscliv2.zip aws; fi"
     - ssh -o StrictHostKeyChecking=no ubuntu@$DEPLOY_HOST "aws ecr get-login-password --region $AWS_REGION | sudo docker login --username AWS --password-stdin $ECR_REGISTRY"
-    # Deploy with docker compose, remove orphans, and cleanup old images
-    - ssh -o StrictHostKeyChecking=no ubuntu@$DEPLOY_HOST "cd ~ && sudo docker compose down 2>/dev/null || sudo docker-compose down 2>/dev/null || true"
-    - ssh -o StrictHostKeyChecking=no ubuntu@$DEPLOY_HOST "cd ~ && sudo docker compose pull || sudo docker-compose pull"
-    - ssh -o StrictHostKeyChecking=no ubuntu@$DEPLOY_HOST "cd ~ && sudo docker compose up -d --remove-orphans || sudo docker-compose up -d --remove-orphans"
-    # Cleanup old unused images to free disk space
-    - ssh -o StrictHostKeyChecking=no ubuntu@$DEPLOY_HOST "sudo docker image prune -f"
+    # Stop containers and cleanup old images before pulling
+    - ssh -o StrictHostKeyChecking=no ubuntu@$DEPLOY_HOST "cd ~ && sudo docker-compose down 2>/dev/null || true"
+    - ssh -o StrictHostKeyChecking=no ubuntu@$DEPLOY_HOST "sudo docker image prune -af"
+    # Pull and deploy
+    - ssh -o StrictHostKeyChecking=no ubuntu@$DEPLOY_HOST "cd ~ && sudo docker-compose pull"
+    - ssh -o StrictHostKeyChecking=no ubuntu@$DEPLOY_HOST "cd ~ && sudo docker-compose up -d --remove-orphans"
   only:
     - main
   environment:
