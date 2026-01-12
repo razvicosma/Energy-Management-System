@@ -1,0 +1,107 @@
+stages:
+  - build_and_push
+  - deploy
+
+variables:
+  DOCKER_HOST: tcp://docker:2376
+  DOCKER_TLS_CERTDIR: "/certs"
+  DOCKER_CERT_PATH: "/certs/client"
+  DOCKER_TLS_VERIFY: 1
+
+# Build and push all Docker images
+build_and_push:
+  stage: build_and_push
+  image: docker:24
+  services:
+    - docker:24-dind
+  before_script:
+    - apk add --no-cache docker-compose python3 py3-pip
+    - pip3 install awscli --break-system-packages
+    - docker info
+    - export ECR_REGISTRY="$AWS_ACCOUNT_ID.dkr.ecr.$AWS_REGION.amazonaws.com"
+    - aws ecr get-login-password --region $AWS_REGION | docker login --username AWS --password-stdin $ECR_REGISTRY
+  script:
+    - export ECR_REGISTRY="$AWS_ACCOUNT_ID.dkr.ecr.$AWS_REGION.amazonaws.com"
+    - docker-compose build
+    - docker images
+    - export IMG_PREFIX=$(docker images --format '{{.Repository}}' | grep frontend | head -1 | sed 's/-frontend$//')
+    - echo "Image prefix is $IMG_PREFIX"
+    - docker tag ${IMG_PREFIX}-frontend:latest $ECR_REGISTRY/energy-system/frontend:$CI_COMMIT_SHORT_SHA
+    - docker push $ECR_REGISTRY/energy-system/frontend:$CI_COMMIT_SHORT_SHA
+    - docker tag ${IMG_PREFIX}-auth-microservice:latest $ECR_REGISTRY/energy-system/auth:$CI_COMMIT_SHORT_SHA
+    - docker push $ECR_REGISTRY/energy-system/auth:$CI_COMMIT_SHORT_SHA
+    - docker tag ${IMG_PREFIX}-user-microservice:latest $ECR_REGISTRY/energy-system/users:$CI_COMMIT_SHORT_SHA
+    - docker push $ECR_REGISTRY/energy-system/users:$CI_COMMIT_SHORT_SHA
+    - docker tag ${IMG_PREFIX}-device-microservice:latest $ECR_REGISTRY/energy-system/devices:$CI_COMMIT_SHORT_SHA
+    - docker push $ECR_REGISTRY/energy-system/devices:$CI_COMMIT_SHORT_SHA
+    - docker tag ${IMG_PREFIX}-chat-microservice:latest $ECR_REGISTRY/energy-system/chat:$CI_COMMIT_SHORT_SHA
+    - docker push $ECR_REGISTRY/energy-system/chat:$CI_COMMIT_SHORT_SHA
+    - docker tag ${IMG_PREFIX}-monitoring-1:latest $ECR_REGISTRY/energy-system/monitoring:$CI_COMMIT_SHORT_SHA
+    - docker push $ECR_REGISTRY/energy-system/monitoring:$CI_COMMIT_SHORT_SHA
+    - docker tag ${IMG_PREFIX}-load_balancer:latest $ECR_REGISTRY/energy-system/load-balancer:$CI_COMMIT_SHORT_SHA
+    - docker push $ECR_REGISTRY/energy-system/load-balancer:$CI_COMMIT_SHORT_SHA
+    - docker tag ${IMG_PREFIX}-simulator-1:latest $ECR_REGISTRY/energy-system/simulator:$CI_COMMIT_SHORT_SHA
+    - docker push $ECR_REGISTRY/energy-system/simulator:$CI_COMMIT_SHORT_SHA
+    # Clean up old build cache
+    - docker builder prune -f --filter "until=24h" || true
+  only:
+    - main
+
+# Deploy to EC2 with docker-compose via SSH
+deploy:
+  stage: deploy
+  image: alpine:latest
+  before_script:
+    - apk add --no-cache openssh-client
+    - mkdir -p ~/.ssh
+    - echo "$SSH_PRIVATE_KEY" | base64 -d > ~/.ssh/id_rsa
+    - chmod 600 ~/.ssh/id_rsa
+    - ssh-keyscan -H $DEPLOY_HOST >> ~/.ssh/known_hosts
+  script:
+    - export ECR_REGISTRY="$AWS_ACCOUNT_ID.dkr.ecr.$AWS_REGION.amazonaws.com"
+    # Substitute ECR registry and image tag in prod compose file
+    - sed -i "s|ECR_REGISTRY|$ECR_REGISTRY|g" docker-compose.prod.yml
+    - sed -i "s|IMAGE_TAG|$CI_COMMIT_SHORT_SHA|g" docker-compose.prod.yml
+    # Copy files to server
+    - scp -o StrictHostKeyChecking=no docker-compose.prod.yml ubuntu@$DEPLOY_HOST:~/docker-compose.yml
+    - scp -o StrictHostKeyChecking=no traefik.yml ubuntu@$DEPLOY_HOST:~/
+    # Create .env file locally and copy
+    - echo "JWT_SECRET=$JWT_SECRET" > .env.deploy
+    - echo "POSTGRES_USER=$POSTGRES_USER" >> .env.deploy
+    - echo "POSTGRES_PASSWORD=$POSTGRES_PASSWORD" >> .env.deploy
+    - echo "RABBITMQ_HOST=rabbitmq" >> .env.deploy
+    - echo "RABBITMQ_PORT=5672" >> .env.deploy
+    - echo "RABBITMQ_DEFAULT_USER=$RABBITMQ_DEFAULT_USER" >> .env.deploy
+    - echo "RABBITMQ_DEFAULT_PASS=$RABBITMQ_DEFAULT_PASS" >> .env.deploy
+    - echo "USER_DATABASE_URL=postgresql://$POSTGRES_USER:$POSTGRES_PASSWORD@user-db:5432/user_service" >> .env.deploy
+    - echo "DEVICE_DATABASE_URL=postgresql://$POSTGRES_USER:$POSTGRES_PASSWORD@device-db:5432/device_service" >> .env.deploy
+    - echo "AUTH_DATABASE_URL=postgresql://$POSTGRES_USER:$POSTGRES_PASSWORD@auth-db:5432/auth" >> .env.deploy
+    - echo "MONITORING_DATABASE_URL=postgresql://$POSTGRES_USER:$POSTGRES_PASSWORD@monitoring-db:5432/monitoring_service" >> .env.deploy
+    - echo "DEVICE_ID_1=$DEVICE_ID_1" >> .env.deploy
+    - echo "DEVICE_ID_2=$DEVICE_ID_2" >> .env.deploy
+    - echo "DEVICE_ID_3=$DEVICE_ID_3" >> .env.deploy
+    - scp -o StrictHostKeyChecking=no .env.deploy ubuntu@$DEPLOY_HOST:~/.env
+    # Create AWS credentials file locally and copy
+    - mkdir -p aws_config
+    - echo "[default]" > aws_config/credentials
+    - echo "aws_access_key_id = $AWS_ACCESS_KEY_ID" >> aws_config/credentials
+    - echo "aws_secret_access_key = $AWS_SECRET_ACCESS_KEY" >> aws_config/credentials
+    - echo "[default]" > aws_config/config
+    - echo "region = $AWS_REGION" >> aws_config/config
+    - ssh -o StrictHostKeyChecking=no ubuntu@$DEPLOY_HOST "mkdir -p ~/.aws"
+    - scp -o StrictHostKeyChecking=no aws_config/credentials ubuntu@$DEPLOY_HOST:~/.aws/credentials
+    - scp -o StrictHostKeyChecking=no aws_config/config ubuntu@$DEPLOY_HOST:~/.aws/config
+    # Install AWS CLI, login to ECR and deploy
+    - ssh -o StrictHostKeyChecking=no ubuntu@$DEPLOY_HOST "if ! command -v aws &> /dev/null; then sudo apt-get update && sudo apt-get install -y unzip curl && curl 'https://awscli.amazonaws.com/awscli-exe-linux-x86_64.zip' -o 'awscliv2.zip' && unzip -q awscliv2.zip && sudo ./aws/install && rm -rf awscliv2.zip aws; fi"
+    - ssh -o StrictHostKeyChecking=no ubuntu@$DEPLOY_HOST "aws ecr get-login-password --region $AWS_REGION | sudo docker login --username AWS --password-stdin $ECR_REGISTRY"
+    # Stop containers and cleanup old images before pulling
+    - ssh -o StrictHostKeyChecking=no ubuntu@$DEPLOY_HOST "cd ~ && sudo docker-compose down 2>/dev/null || true"
+    - ssh -o StrictHostKeyChecking=no ubuntu@$DEPLOY_HOST "sudo docker image prune -af"
+    # Pull and deploy
+    - ssh -o StrictHostKeyChecking=no ubuntu@$DEPLOY_HOST "cd ~ && sudo docker-compose pull"
+    - ssh -o StrictHostKeyChecking=no ubuntu@$DEPLOY_HOST "cd ~ && sudo docker-compose up -d --remove-orphans"
+  only:
+    - main
+  environment:
+    name: production
+    url: http://$DEPLOY_HOST 
